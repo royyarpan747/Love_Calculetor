@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>💘 Love Calculator - Arpan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(to right, #ffafbd, #ffc3a0);
+      color: #fff;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      margin-top: 50px;
+      font-size: 40px;
+      text-shadow: 2px 2px 5px #ff007f;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    input {
+      padding: 14px;
+      width: 90%;
+      border: none;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 16px;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    button {
+      background-color: #ff007f;
+      color: white;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(255, 0, 127, 0.4);
+    }
+
+    button:hover {
+      background-color: #e6006f;
+      transform: scale(1.05);
+    }
+
+    .result-card {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 30px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 10px rgba(255, 0, 127, 0.3);
+    }
+
+    .result {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .emoji {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .share-btn {
+      background-color: #fff;
+      color: #ff007f;
+      border: 2px solid #ff007f;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .share-btn:hover {
+      background-color: #ff007f;
+      color: white;
+    }
+
+    footer {
+      margin-top: 50px;
+      font-size: 14px;
+      color: #ffeaf4;
+    }
+
+    /* Background floating hearts */
+    .heart-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: rgba(255, 0, 127, 0.3);
+      transform: rotate(45deg);
+      animation: float 10s linear infinite;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: rgba(255, 0, 127, 0.3);
+      border-radius: 50%;
+    }
+
+    .heart::before {
+      top: -10px;
+      left: 0;
+    }
+
+    .heart::after {
+      top: 0;
+      left: -10px;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(45deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(45deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>❤️ Love Calculator ❤️</h1>
+
+  <div class="container">
+    <input type="text" id="name1" placeholder="Enter your name">
+    <br>
+    <input type="text" id="name2" placeholder="Enter partner's name">
+    <br>
+    <button onclick="calculateLove()">Calculate Love</button>
+
+    <div id="result-card" class="result-card" style="display:none;">
+      <div class="result" id="result"></div>
+      <div class="emoji" id="emoji"></div>
+      <button class="share-btn" onclick="copyResult()">📋 Copy Result</button>
+    </div>
+  </div>
+
+  <footer>
+    Made with ❤️ by Arpan
+  </footer>
+
+  <!-- Floating hearts background -->
+  <div class="heart-bg" id="heart-bg"></div>
+
+  <!-- Optional background music -->
+  <audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Generate floating hearts
+    const heartContainer = document.getElementById('heart-bg');
+    for (let i = 0; i < 30; i++) {
+      let heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (5 + Math.random() * 5) + 's';
+      heartContainer.appendChild(heart);
+    }
+
+    // Calculate love
+    function calculateLove() {
+      const name1 = document.getElementById('name1').value.trim().toLowerCase();
+      const name2 = document.getElementById('name2').value.trim().toLowerCase();
+      const resultDiv = document.getElementById('result');
+      const emojiDiv = document.getElementById('emoji');
+      const resultCard = document.getElementById('result-card');
+
+      if (name1 === "" || name2 === "") {
+        resultDiv.innerText = "Please enter both names!";
+        emojiDiv.innerText = "⚠️";
+        resultCard.style.display = "block";
+        return;
+      }
+
+      const combined = (name1 < name2) ? name1 + name2 : name2 + name1;
+      let total = 0;
+      for (let i = 0; i < combined.length; i++) {
+        total += combined.charCodeAt(i) * (i + 1);
+      }
+
+      const loveScore = (total % 51) + 50;
+
+      const message = `${capitalize(name1)} ❤️ ${capitalize(name2)} = ${loveScore}% compatibility`;
+      let emoji = "💘";
+
+      if (loveScore > 90) {
+        emoji = "💖 A match made in heaven!";
+        launchConfetti();
+      } else if (loveScore > 75) {
+        emoji = "😍 You two are great together!";
+      } else if (loveScore > 60) {
+        emoji = "😊 There's potential!";
+      } else {
+        emoji = "🤔 Maybe just friends?";
+      }
+
+      resultDiv.innerText = message;
+      emojiDiv.innerText = emoji;
+      resultCard.style.display = "block";
+
+      // Optional: Auto play background music
+      document.getElementById('bg-music').play().catch(() => {});
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function copyResult() {
+      const result = document.getElementById('result').innerText + '\n' + document.getElementById('emoji').innerText;
+      navigator.clipboard.writeText(result).then(() => {
+        alert("Result copied to clipboard! ✅");
+      });
+    }
+
+    // Confetti animation
+    function launchConfetti() {
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.textContent = "💖";
+        confetti.style.position = 'fixed';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = Math.random() * 20 + 10 + 'vh';
+        confetti.style.fontSize = Math.random() * 24 + 16 + 'px';
+        confetti.style.animation = 'fall 2s ease-out forwards';
+        confetti.style.opacity = 0.9;
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 2000);
+      }
+    }
+  </script>
+
+</body>
+</html>
